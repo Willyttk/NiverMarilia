@@ -165,78 +165,30 @@
         <p class="footer">Com todo o meu carinho,<br>Marilia Aires Pimenta!<br>💖</p>
     </div>
 
-    <script type="module">
-        // Import the functions you need from the SDKs you need
-        import { initializeApp } from "firebase/app";
-        import { getAnalytics } from "firebase/analytics";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+    <script>
+        // Carregar lista de confirmados do localStorage
+        let confirmedNames = JSON.parse(localStorage.getItem('confirmedNames')) || [];
 
-        // Your web app's Firebase configuration
-        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-        const firebaseConfig = {
-            apiKey: "AIzaSyDjGFCwZ774PA26fuqYfTc34py-vhQq3kM",
-            authDomain: "nivermarilia-52954.firebaseapp.com",
-            projectId: "nivermarilia-52954",
-            storageBucket: "nivermarilia-52954.firebasestorage.app",
-            messagingSenderId: "613783305199",
-            appId: "1:613783305199:web:a6b94c10654a9130f1d41a",
-            measurementId: "G-34QNQTXS08"
-        };
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-        const db = getFirestore(app); // Inicializar Firestore
-
-        let confirmedNames = [];
-
-        // Função para carregar nomes do Firestore
-        async function loadNames() {
-            confirmedNames = [];
-            try {
-                const querySnapshot = await getDocs(collection(db, "confirmedGuests"));
-                querySnapshot.forEach((doc) => {
-                    confirmedNames.push(doc.data().name);
-                });
-                updateList();
-            } catch (error) {
-                console.error("Erro ao carregar nomes:", error);
-                alert("Erro ao carregar a lista. Tente novamente.");
-            }
-        }
-
-        // Função para atualizar a lista na página
+        // Função para atualizar a lista na página (apenas quando visível)
         function updateList() {
             const listElement = document.getElementById('confirmedList');
             listElement.innerHTML = '';
-            confirmedNames.forEach((name, index) => {
+            confirmedNames.forEach(name => {
                 const li = document.createElement('li');
                 li.textContent = name;
-                // Botão para remover (apenas para admin)
-                const removeBtn = document.createElement('button');
-                removeBtn.textContent = 'Remover';
-                removeBtn.style.marginLeft = '10px';
-                removeBtn.onclick = () => removeName(index);
-                li.appendChild(removeBtn);
                 listElement.appendChild(li);
             });
         }
 
         // Função para confirmar presença
-        async function confirmPresence() {
+        function confirmPresence() {
             const nameInput = document.getElementById('nameInput');
             const name = nameInput.value.trim();
             if (name) {
                 if (!confirmedNames.includes(name)) {
                     confirmedNames.push(name);
-                    try {
-                        await addDoc(collection(db, "confirmedGuests"), { name: name });
-                        updateList();
-                        alert(`Obrigado, ${name}! A presença da sua família foi confirmada. Mal podemos esperar para celebrar juntos!`);
-                    } catch (error) {
-                        console.error("Erro ao salvar nome:", error);
-                        alert("Erro ao confirmar presença. Tente novamente.");
-                    }
+                    localStorage.setItem('confirmedNames', JSON.stringify(confirmedNames));
+                    alert(`Obrigado, ${name}! A presença da sua família foi confirmada. Mal podemos esperar para celebrar juntos!`);
                 } else {
                     alert('Você já confirmou a presença da sua família!');
                 }
@@ -246,43 +198,19 @@
             }
         }
 
-        // Função para remover nome (apenas para admin)
-        async function removeName(index) {
-            const nameToRemove = confirmedNames[index];
-            confirmedNames.splice(index, 1);
-            try {
-                // Remover do Firestore
-                const querySnapshot = await getDocs(collection(db, "confirmedGuests"));
-                querySnapshot.forEach(async (document) => {
-                    if (document.data().name === nameToRemove) {
-                        await deleteDoc(doc(db, "confirmedGuests", document.id));
-                    }
-                });
-                updateList();
-            } catch (error) {
-                console.error("Erro ao remover nome:", error);
-                alert("Erro ao remover nome. Tente novamente.");
-            }
-        }
-
         // Função para mostrar a lista (com senha)
         function showList() {
             const password = document.getElementById('passwordInput').value;
             const listContainer = document.getElementById('confirmedListContainer');
             if (password === 'Marilia700') { // Senha simples; altere se quiser
                 listContainer.style.display = 'block';
-                loadNames(); // Carrega do Firestore
+                updateList();
                 alert('Lista carregada com sucesso!');
             } else {
                 alert('Senha incorreta. Tente novamente.');
             }
             document.getElementById('passwordInput').value = '';
         }
-
-        // Expor funções para o HTML
-        window.confirmPresence = confirmPresence;
-        window.showList = showList;
-        window.removeName = removeName;
     </script>
 </body>
 </html>
