@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convite Especial 🌸</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #FAF9F6 0%, #FFB6C1 100%); /* Off white to pink gradient */
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            text-align: center;
+            border: 2px solid #FFB6C1; /* Pink border */
+        }
+        h1 {
+            color: #FFB6C1; /* Pink */
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        .subtitle {
+            color: #FFB6C1; /* Pink instead of green */
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .details {
+            background-color: #FAF9F6; /* Off white */
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #FFB6C1; /* Pink accent */
+        }
+        .details p {
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .emoji {
+            font-size: 1.5em;
+        }
+        .footer {
+            margin-top: 30px;
+            color: #FFB6C1;
+            font-style: italic;
+        }
+        .confirmation {
+            margin-top: 30px;
+        }
+        .confirmation input {
+            padding: 10px;
+            border: 1px solid #FFB6C1; /* Pink border */
+            border-radius: 5px;
+            margin-right: 10px;
+            width: 200px;
+        }
+        .confirmation button {
+            background-color: #FFB6C1; /* Pink instead of green */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .confirmation button:hover {
+            background-color: #FF69B4; /* Darker pink on hover */
+        }
+        .admin {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .admin input {
+            padding: 10px;
+            border: 1px solid #FFB6C1;
+            border-radius: 5px;
+            margin-right: 10px;
+            width: 150px;
+        }
+        .admin button {
+            background-color: #FFB6C1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .admin button:hover {
+            background-color: #FF69B4;
+        }
+        .list {
+            margin-top: 20px;
+            text-align: left;
+            background-color: #FAF9F6;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #FFB6C1; /* Pink border */
+            display: none; /* Oculta por padrão */
+        }
+        .list h3 {
+            color: #FFB6C1; /* Pink instead of green */
+            margin-bottom: 10px;
+        }
+        .list ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .list li {
+            padding: 5px 0;
+            border-bottom: 1px solid #FFB6C1; /* Pink border */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Convite Especial 🌸</h1>
+        <p class="subtitle">Celebre comigo os meus 70 anos!</p>
+        
+        <p>Queridos amigos e familiares,</p>
+        <p>Estou completando 70 anos e quero comemorar esse dia tão especial ao lado de quem eu mais amo: vocês! Vamos nos reunir para um almoço em família, cheio de alegria, boas conversas e muito carinho.</p> 
+        <p>Tudo para tornar o momento ainda mais mágico e acolhedor!💕</p>
+        
+        <div class="details">
+            <p>📅 <strong>Dia:</strong> 07 de dezembro de 2025</p>
+            <p>🕐 <strong>Horário:</strong> 13h00</p>
+            <p>🍽️ <strong>Local:</strong> Rua Santa Efigênia, N°700, Jardim Universo </p>
+            <P>(Salão Patricia Nobre)</p>
+        </div>
+        
+        <p>Espero todos vocês para celebrarmos juntos mais um ano de vida e de muitas bênçãos! Não esqueçam de trazer o seu sorriso mais brilhante!✨</p>
+        
+        <div class="confirmation">
+            <h3>Confirme a presença da sua família!</h3>
+            <input type="text" id="nameInput" placeholder="Digite seu nome ou nome da família">
+            <button onclick="confirmPresence()">Confirmar</button>
+        </div>
+        
+        <div class="admin">
+            <h3>Ver Lista de Confirmados (Apenas para o admin)</h3>
+            <input type="password" id="passwordInput" placeholder="Digite a senha">
+            <button onclick="showList()">Ver Lista</button>
+        </div>
+        
+        <div class="list" id="confirmedListContainer">
+            <h3>Lista de Confirmados:</h3>
+            <ul id="confirmedList"></ul>
+        </div>
+        
+        <p class="footer">Com todo o meu carinho,<br>Marilia Aires Pimenta!<br>💖</p>
+    </div>
+
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "firebase/app";
+        import { getAnalytics } from "firebase/analytics";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        // Your web app's Firebase configuration
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjGFCwZ774PA26fuqYfTc34py-vhQq3kM",
+            authDomain: "nivermarilia-52954.firebaseapp.com",
+            projectId: "nivermarilia-52954",
+            storageBucket: "nivermarilia-52954.firebasestorage.app",
+            messagingSenderId: "613783305199",
+            appId: "1:613783305199:web:a6b94c10654a9130f1d41a",
+            measurementId: "G-34QNQTXS08"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app); // Inicializar Firestore
+
+        let confirmedNames = [];
+
+        // Função para carregar nomes do Firestore
+        async function loadNames() {
+            confirmedNames = [];
+            try {
+                const querySnapshot = await getDocs(collection(db, "confirmedGuests"));
+                querySnapshot.forEach((doc) => {
+                    confirmedNames.push(doc.data().name);
+                });
+                updateList();
+            } catch (error) {
+                console.error("Erro ao carregar nomes:", error);
+                alert("Erro ao carregar a lista. Tente novamente.");
+            }
+        }
+
+        // Função para atualizar a lista na página
+        function updateList() {
+            const listElement = document.getElementById('confirmedList');
+            listElement.innerHTML = '';
+            confirmedNames.forEach((name, index) => {
+                const li = document.createElement('li');
+                li.textContent = name;
+                // Botão para remover (apenas para admin)
+                const removeBtn = document.createElement('button');
+                removeBtn.textContent = 'Remover';
+                removeBtn.style.marginLeft = '10px';
+                removeBtn.onclick = () => removeName(index);
+                li.appendChild(removeBtn);
+                listElement.appendChild(li);
+            });
+        }
+
+        // Função para confirmar presença
+        async function confirmPresence() {
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim();
+            if (name) {
+                if (!confirmedNames.includes(name)) {
+                    confirmedNames.push(name);
+                    try {
+                        await addDoc(collection(db, "confirmedGuests"), { name: name });
+                        updateList();
+                        alert(`Obrigado, ${name}! A presença da sua família foi confirmada. Mal podemos esperar para celebrar juntos!`);
+                    } catch (error) {
+                        console.error("Erro ao salvar nome:", error);
+                        alert("Erro ao confirmar presença. Tente novamente.");
+                    }
+                } else {
+                    alert('Você já confirmou a presença da sua família!');
+                }
+                nameInput.value = '';
+            } else {
+                alert('Por favor, digite seu nome ou nome da família.');
+            }
+        }
+
+        // Função para remover nome (apenas para admin)
+        async function removeName(index) {
+            const nameToRemove = confirmedNames[index];
+            confirmedNames.splice(index, 1);
+            try {
+                // Remover do Firestore
+                const querySnapshot = await getDocs(collection(db, "confirmedGuests"));
+                querySnapshot.forEach(async (document) => {
+                    if (document.data().name === nameToRemove) {
+                        await deleteDoc(doc(db, "confirmedGuests", document.id));
+                    }
+                });
+                updateList();
+            } catch (error) {
+                console.error("Erro ao remover nome:", error);
+                alert("Erro ao remover nome. Tente novamente.");
+            }
+        }
+
+        // Função para mostrar a lista (com senha)
+        function showList() {
+            const password = document.getElementById('passwordInput').value;
+            const listContainer = document.getElementById('confirmedListContainer');
+            if (password === 'Marilia700') { // Senha simples; altere se quiser
+                listContainer.style.display = 'block';
+                loadNames(); // Carrega do Firestore
+                alert('Lista carregada com sucesso!');
+            } else {
+                alert('Senha incorreta. Tente novamente.');
+            }
+            document.getElementById('passwordInput').value = '';
+        }
+
+        // Expor funções para o HTML
+        window.confirmPresence = confirmPresence;
+        window.showList = showList;
+        window.removeName = removeName;
+    </script>
+</body>
+</html>
